@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 
 # ── 1. LOAD ───────────────────────────────────────────────────
 DATA_FILE = "data/capstone_finance.csv"   # ← your dataset's file
@@ -66,11 +67,15 @@ q1 = q1.sort_values(by="revenue", ascending=False)
 print("\nBusiness Question 1 : Total revenue by Industries")
 print(q1)
 
+
+
 # Question 2: What is the average interest rate and loan amount by industry
 q2 = df.groupby("industry")[["interest_rate", "loan_amount"]].mean().reset_index()
 q2 = q2.sort_values(by="interest_rate", ascending=False)
 print("\nBusiness Question 2 : Average interest rate and loan amount by Industries")
 print(q2)
+
+
 
 # Question 3: What is the total and average loan amount funded by quarter
 q3 = df.groupby("quarter").agg(
@@ -80,4 +85,39 @@ q3 = df.groupby("quarter").agg(
 ).reset_index()
 print("\nBusiness Question 3 : Total and average loan amount funded by quarter")
 print(q3)
+
+plt.figure(figsize=(10, 5))
+plt.bar(q1["industry"], q1["revenue"], color="steelblue")
+plt.title("Total Loan Revenue by Industry")
+plt.xlabel("Industry")
+plt.ylabel("Total Revenue ($)")
+plt.xticks(rotation=45, ha="right")
+plt.tight_layout()
+plt.savefig("chart1_revenue_by_industry.png")
+plt.close()
+
+plt.figure(figsize=(8, 4))
+plt.plot(q3["quarter"], q3["total_loan_amount"], marker="o", color="darkgreen", linewidth=2)
+plt.title("Total Loan Volume by Quarter")
+plt.xlabel("Quarter")
+plt.ylabel("Total Loan Amount ($)")
+plt.xticks([1, 2, 3, 4])
+plt.grid(True, linestyle="--", alpha=0.5)
+plt.tight_layout()
+plt.savefig("chart2_volume_by_quarter.png")
+plt.close()
+
+
+plt.figure(figsize=(8, 4))
+plt.hist(df["loan_amount"], bins=20, color="coral", edgecolor="black")
+plt.title("Distribution of Small-Business Loan Amounts")
+plt.xlabel("Loan Amount ($)")
+plt.ylabel("Number of Loans")
+plt.tight_layout()
+plt.savefig("chart3_loan_amount_distribution.png")
+plt.close()
+
+
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
 
